@@ -1,0 +1,92 @@
+<h2 data-step-heading tabindex="-1">Review your package</h2>
+
+<dl class="summary">
+  <dt>Passes</dt>
+  <dd>{{ store.partySize() }} x {{ store.passProduct()?.name }}</dd>
+  <dt>Hotel</dt>
+  <dd>
+    @if (store.hotel(); as hotel) {
+      {{ hotel.roomName }}, {{ hotel.rooms }} {{ hotel.rooms === 1 ? 'room' : 'rooms' }},
+      {{ hotel.checkIn | calendarDate }} to {{ hotel.checkOut | calendarDate }}
+    } @else {
+      No hotel
+    }
+  </dd>
+  <dt>Flights</dt>
+  <dd>
+    @if (store.flight(); as flight) {
+      {{ flight.outbound.flightNumber }} from {{ flight.origin }},
+      {{ flight.outbound.departAt | inZone: flight.originTimeZone }} local time;
+      {{ flight.inbound.flightNumber }} home,
+      {{ flight.inbound.departAt | inZone: store.event()?.timeZone ?? 'UTC' }} Las Vegas time
+    } @else {
+      No flights
+    }
+  </dd>
+  <dt>Extras</dt>
+  <dd>{{ addOnLines().length ? addOnLines().join(', ') : 'None' }}</dd>
+  <dt>Travellers</dt>
+  <dd>
+    @for (traveller of store.travellers(); track $index) {
+      {{ traveller.firstName }} {{ traveller.lastName }}
+      @if (!$last) {
+        ,
+      }
+    }
+  </dd>
+</dl>
+
+@if (quoting()) {
+  <p class="muted" role="status">Checking availability and pricing…</p>
+} @else if (store.quote(); as quote) {
+  @if (quote.violations.length > 0) {
+    <app-violation-list [violations]="quote.violations" (goTo)="store.goTo($event)" />
+  }
+  @if (quote.price; as price) {
+    <app-price-breakdown [price]="price" />
+  }
+}
+
+@if (queue(); as position) {
+  @if (position.status === 'WAITING') {
+    <div class="notice" role="status" aria-live="polite">
+      <h3>You're in the waiting room</h3>
+      <p>
+        Demand is high, so we let a few people book at a time. You are number
+        {{ position.position }} in line. Keep this page open; it continues automatically when it's
+        your turn.
+      </p>
+    </div>
+  }
+}
+
+@if (error(); as problem) {
+  @if (problem.violations.length > 0) {
+    <app-violation-list [violations]="problem.violations" (goTo)="store.goTo($event)" />
+  } @else {
+    <div class="alert" role="alert">
+      <p>{{ problem.message }}</p>
+      @if (problem.code === 'ACTIVE_HOLD_EXISTS' && earlierHoldId(); as holdId) {
+        <button type="button" class="button" (click)="releaseEarlierHold(holdId)">
+          Release the earlier hold and hold this package
+        </button>
+      }
+    </div>
+  }
+}
+
+<label class="consent">
+  <input type="checkbox" [checked]="store.marketingOptIn()" (change)="setConsent($event)" />
+  <span>
+    Email me offers for this race weekend and the resort. Optional; you can change this at any time.
+  </span>
+</label>
+
+<div class="actions">
+  <button type="button" class="button" (click)="store.goBack()">Back</button>
+  <div class="actions__forward">
+    <button type="button" class="button button--primary" [disabled]="!canHold()" (click)="hold()">
+      {{ holding() ? 'Holding…' : 'Hold my package for ' + holdMinutes() + ' minutes' }}
+    </button>
+  </div>
+</div>

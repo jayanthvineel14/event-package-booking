@@ -1,0 +1,72 @@
+.tower {
+  position: sticky;
+  top: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--night);
+  color: #fff;
+}
+
+.tower__lines {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) 0;
+}
+
+.tower__lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--night-line);
+  color: var(--night-text);
+  font-size: 0.95rem;
+}
+
+.tower__lines li.tower__saving .amount {
+  color: #8fe0b5;
+}
+
+.tower__lines li.tower__empty {
+  border-bottom: 0;
+}
+
+.tower__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  max-width: none;
+  border-top: 3px solid var(--flood);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.tower__total span:first-child {
+  font-size: var(--step-1);
+}
+
+.tower__total .amount {
+  color: var(--flood);
+  font-size: var(--step-3);
+}
+
+.tower__note {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-4);
+  color: var(--night-text);
+  font-size: var(--step--1);
+}
+
+/* On small screens the step content already lists the lines; keep only the clock and total. */
+@media (max-width: 56rem) {
+  .tower {
+    position: static;
+  }
+
+  .tower__lines,
+  .tower__note {
+    display: none;
+  }
+}

@@ -1,0 +1,127 @@
+<h2 data-step-heading tabindex="-1">Add flights</h2>
+@if (window(); as limits) {
+  <p>
+    To make {{ limits.firstSession }}, land by {{ formatLimit(limits.arriveBy) }} Las Vegas time.
+    Fly home after {{ formatLimit(limits.departAfter) }}. Flight times below are local to each
+    airport.
+  </p>
+}
+
+<form (submit)="search($event)">
+  <div class="field-row">
+    <div class="field">
+      <label for="origin">Flying from</label>
+      <select id="origin" [value]="origin()" (change)="setOrigin($event)">
+        <option value="" disabled>Choose an airport</option>
+        @for (airport of origins(); track airport.code) {
+          <option [value]="airport.code">{{ airport.city }} ({{ airport.code }})</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="cabin">Cabin</label>
+      <select id="cabin" [value]="fareClass()" (change)="setFareClass($event)">
+        @for (cabin of fareClasses; track cabin.code) {
+          <option [value]="cabin.code">{{ cabin.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="outbound-date">Outbound date</label>
+      <input
+        id="outbound-date"
+        type="date"
+        [value]="outboundDate()"
+        (change)="setDate('outbound', $event)"
+      />
+    </div>
+    <div class="field">
+      <label for="return-date">Return date</label>
+      <input
+        id="return-date"
+        type="date"
+        [value]="returnDate()"
+        (change)="setDate('return', $event)"
+      />
+    </div>
+  </div>
+  <button type="submit" class="button" [disabled]="loading()">Search flights</button>
+</form>
+
+@if (international()) {
+  <p class="notice">
+    This is an international trip. Each traveller needs a passport valid for at least
+    {{ store.detail()?.rules?.travelDocumentValidityMonths }} months after you return.
+  </p>
+}
+@if (error()) {
+  <p class="alert" role="alert">{{ error() }}</p>
+}
+
+<div class="legs">
+  @for (leg of legs(); track leg.direction) {
+    @if (leg.options; as options) {
+      <fieldset>
+        <legend>
+          <h3>{{ leg.title }}</h3>
+        </legend>
+        @if (options.length === 0) {
+          <p class="muted">No flights on this date. Try another day.</p>
+        }
+        <ul class="choices">
+          @for (option of options; track option.offer.id) {
+            <li>
+              <label class="choice">
+                <input
+                  type="radio"
+                  [name]="leg.direction"
+                  [checked]="option.offer.id === leg.selected"
+                  [disabled]="option.problem !== null"
+                  (change)="pick(leg.direction, option.offer)"
+                />
+                <span>
+                  <span class="choice__title">
+                    {{ option.offer.origin }}
+                    {{ option.offer.departAt | inZone: zoneOf(option.offer.origin) : 'time' }} to
+                    {{ option.offer.destination }}
+                    {{ option.offer.arriveAt | inZone: zoneOf(option.offer.destination) : 'time' }}
+                  </span>
+                  <br />
+                  <span class="choice__meta">
+                    {{ option.offer.flightNumber }}, departs
+                    {{ option.offer.departAt | inZone: zoneOf(option.offer.origin) : 'day' }}
+                  </span>
+                  @if (option.problem) {
+                    <br /><span class="choice__meta problem">{{ option.problem }}</span>
+                  }
+                </span>
+                <span class="choice__price">
+                  @if (option.priceCents !== null) {
+                    {{ option.priceCents | money }}<span class="per"> per person</span>
+                  }
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+      </fieldset>
+    }
+  }
+</div>
+
+<div class="actions">
+  <button type="button" class="button" (click)="store.goBack()">Back</button>
+  <div class="actions__forward">
+    <button type="button" class="button button--quiet" (click)="skip()">Skip flights</button>
+    <button
+      type="button"
+      class="button button--primary"
+      [disabled]="!store.flight()"
+      (click)="store.goNext()"
+    >
+      Continue to add-ons
+    </button>
+  </div>
+</div>

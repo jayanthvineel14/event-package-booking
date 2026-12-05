@@ -1,0 +1,121 @@
+<h2 data-step-heading tabindex="-1">Who is going?</h2>
+<p>Enter names exactly as they appear on photo ID. Passes are issued to these names.</p>
+@if (rules()) {
+  <p class="notice">{{ rules() }}</p>
+}
+@if (submitted() && form.invalid) {
+  <p class="alert" role="alert">Check the highlighted details before you continue.</p>
+}
+
+<form (submit)="$event.preventDefault(); continue()" novalidate>
+  @for (traveller of form.controls; track $index; let i = $index) {
+    <fieldset class="traveller" [formGroup]="traveller">
+      <legend>Traveller {{ i + 1 }}</legend>
+      <div class="field-row">
+        <div class="field">
+          <label [for]="'first-' + i">First name</label>
+          <input
+            [id]="'first-' + i"
+            formControlName="firstName"
+            autocomplete="given-name"
+            [attr.aria-invalid]="error(traveller.controls.firstName) ? 'true' : null"
+            [attr.aria-describedby]="
+              error(traveller.controls.firstName) ? 'first-' + i + '-error' : null
+            "
+          />
+          @if (error(traveller.controls.firstName); as message) {
+            <span class="field__error" [id]="'first-' + i + '-error'">{{ message }}</span>
+          }
+        </div>
+        <div class="field">
+          <label [for]="'last-' + i">Last name</label>
+          <input
+            [id]="'last-' + i"
+            formControlName="lastName"
+            autocomplete="family-name"
+            [attr.aria-invalid]="error(traveller.controls.lastName) ? 'true' : null"
+            [attr.aria-describedby]="
+              error(traveller.controls.lastName) ? 'last-' + i + '-error' : null
+            "
+          />
+          @if (error(traveller.controls.lastName); as message) {
+            <span class="field__error" [id]="'last-' + i + '-error'">{{ message }}</span>
+          }
+        </div>
+        <div class="field">
+          <label [for]="'dob-' + i">Date of birth</label>
+          <input
+            [id]="'dob-' + i"
+            type="date"
+            formControlName="dateOfBirth"
+            autocomplete="bday"
+            [attr.aria-invalid]="error(traveller.controls.dateOfBirth) ? 'true' : null"
+            [attr.aria-describedby]="
+              error(traveller.controls.dateOfBirth) ? 'dob-' + i + '-error' : null
+            "
+          />
+          @if (error(traveller.controls.dateOfBirth); as message) {
+            <span class="field__error" [id]="'dob-' + i + '-error'">{{ message }}</span>
+          }
+        </div>
+      </div>
+      @if (international) {
+        <div class="field-row">
+          <div class="field">
+            <label [for]="'passport-' + i">Passport number</label>
+            <input
+              [id]="'passport-' + i"
+              formControlName="passportNumber"
+              autocomplete="off"
+              [attr.aria-invalid]="error(traveller.controls.passportNumber) ? 'true' : null"
+              [attr.aria-describedby]="
+                error(traveller.controls.passportNumber) ? 'passport-' + i + '-error' : null
+              "
+            />
+            @if (error(traveller.controls.passportNumber); as message) {
+              <span class="field__error" [id]="'passport-' + i + '-error'">{{ message }}</span>
+            }
+          </div>
+          <div class="field">
+            <label [for]="'country-' + i">Issuing country</label>
+            <input
+              [id]="'country-' + i"
+              formControlName="passportCountry"
+              maxlength="2"
+              autocomplete="off"
+              [attr.aria-invalid]="error(traveller.controls.passportCountry) ? 'true' : null"
+              [attr.aria-describedby]="
+                error(traveller.controls.passportCountry) ? 'country-' + i + '-error' : null
+              "
+            />
+            @if (error(traveller.controls.passportCountry); as message) {
+              <span class="field__error" [id]="'country-' + i + '-error'">{{ message }}</span>
+            }
+          </div>
+          <div class="field">
+            <label [for]="'expiry-' + i">Passport expiry</label>
+            <input
+              [id]="'expiry-' + i"
+              type="date"
+              formControlName="passportExpiry"
+              [attr.aria-invalid]="error(traveller.controls.passportExpiry) ? 'true' : null"
+              [attr.aria-describedby]="
+                error(traveller.controls.passportExpiry) ? 'expiry-' + i + '-error' : null
+              "
+            />
+            @if (error(traveller.controls.passportExpiry); as message) {
+              <span class="field__error" [id]="'expiry-' + i + '-error'">{{ message }}</span>
+            }
+          </div>
+        </div>
+      }
+    </fieldset>
+  }
+
+  <div class="actions">
+    <button type="button" class="button" (click)="store.goBack()">Back</button>
+    <div class="actions__forward">
+      <button type="submit" class="button button--primary">Review package</button>
+    </div>
+  </div>
+</form>

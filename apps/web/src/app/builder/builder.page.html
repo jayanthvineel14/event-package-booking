@@ -1,0 +1,82 @@
+<div class="page">
+  @if (store.detail(); as detail) {
+    <header class="event">
+      <h1>{{ detail.event.name }}</h1>
+      <p class="event__meta">
+        {{ detail.event.venue }}, {{ detail.event.city }}. Sessions run
+        {{ detail.event.firstDay | calendarDate }} to {{ detail.event.lastDay | calendarDate }};
+        race night is {{ detail.event.raceDay | calendarDate }}.
+      </p>
+    </header>
+
+    <nav class="steps" aria-label="Booking steps">
+      <ol>
+        @for (step of steps; track step.id; let i = $index) {
+          <li
+            class="steps__item"
+            [class.is-done]="i < stepIndex(store.step())"
+            [class.is-current]="step.id === store.step()"
+          >
+            @if (step.id !== store.step() && store.canVisit(step.id)) {
+              <button type="button" (click)="store.goTo(step.id)">
+                <span class="steps__number">{{ i + 1 }}</span> {{ step.label }}
+              </button>
+            } @else {
+              <span [attr.aria-current]="step.id === store.step() ? 'step' : null">
+                <span class="steps__number">{{ i + 1 }}</span> {{ step.label }}
+              </span>
+            }
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <div class="builder">
+      <section class="builder__step" aria-live="off">
+        @if (holdExpired() && store.step() === 'pay') {
+          <div class="alert" role="alert">
+            <h3>Your hold expired</h3>
+            <p>
+              The items were released so other fans could book them. Check availability again to
+              hold them at current prices.
+            </p>
+            <button type="button" class="button button--primary" (click)="restartAfterExpiry()">
+              Check availability again
+            </button>
+          </div>
+        }
+        @switch (store.step()) {
+          @case ('passes') {
+            <app-pass-step />
+          }
+          @case ('hotel') {
+            <app-hotel-step />
+          }
+          @case ('flights') {
+            <app-flight-step />
+          }
+          @case ('addons') {
+            <app-addons-step />
+          }
+          @case ('travellers') {
+            <app-travellers-step />
+          }
+          @case ('review') {
+            <app-review-step />
+          }
+          @case ('pay') {
+            <app-payment-step [expired]="holdExpired()" />
+          }
+          @case ('done') {
+            <app-confirmation-step />
+          }
+        }
+      </section>
+      <app-timing-tower (expired)="onHoldExpired()" />
+    </div>
+  } @else if (loadError()) {
+    <p class="alert" role="alert">{{ loadError() }}</p>
+  } @else {
+    <p class="muted" role="status">Loading the race weekend…</p>
+  }
+</div>

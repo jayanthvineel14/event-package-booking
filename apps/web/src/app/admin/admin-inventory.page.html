@@ -1,0 +1,198 @@
+<div class="page">
+  <h1>Inventory</h1>
+  @if (inventory(); as data) {
+    <p class="lede">{{ data.event.name }}. Live stock for passes, room nights and extras.</p>
+  }
+  @if (message()) {
+    <p class="success" role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+
+  @if (inventory(); as data) {
+    <section aria-labelledby="stock-heading">
+      <div class="toolbar">
+        <h2 id="stock-heading">Stock</h2>
+        <div class="field filter">
+          <label for="kind-filter">Show</label>
+          <select id="kind-filter" [ngModel]="filter()" (ngModelChange)="filter.set($event)">
+            <option value="ALL">Everything</option>
+            <option value="PASS">Passes</option>
+            <option value="ROOM_NIGHT">Room nights</option>
+            <option value="ADD_ON">Extras</option>
+          </select>
+        </div>
+        <button type="button" class="button" (click)="load()">Refresh</button>
+      </div>
+      <p class="muted">
+        Holds by status:
+        @for (item of holdSummary(); track item.status) {
+          {{ item.status.toLowerCase() }} {{ item.count }}
+          @if (!$last) {
+            ,
+          }
+        } @empty {
+          none
+        }
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">
+            Inventory by item
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Night</th>
+              <th scope="col" class="num">Capacity</th>
+              <th scope="col" class="num">Held</th>
+              <th scope="col" class="num">Sold</th>
+              <th scope="col" class="num">Available</th>
+              <th scope="col">Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.sku) {
+              <tr>
+                <th scope="row" class="item">{{ row.label }}</th>
+                <td>{{ row.night ? (row.night | calendarDate) : '' }}</td>
+                <td class="num">
+                  @if (editing() === row.sku) {
+                    <form class="capacity" (ngSubmit)="saveCapacity(row)">
+                      <label class="visually-hidden" [for]="'capacity-' + row.sku"
+                        >New capacity for {{ row.label }}</label
+                      >
+                      <input
+                        [id]="'capacity-' + row.sku"
+                        name="capacity"
+                        type="number"
+                        min="0"
+                        [ngModel]="draftCapacity()"
+                        (ngModelChange)="draftCapacity.set($event)"
+                      />
+                      <button type="submit" class="button">Save</button>
+                      <button
+                        type="button"
+                        class="button button--quiet"
+                        (click)="editing.set(null)"
+                      >
+                        Cancel
+                      </button>
+                    </form>
+                  } @else {
+                    <button
+                      type="button"
+                      class="link"
+                      (click)="startEdit(row)"
+                      [attr.aria-label]="'Change capacity of ' + row.label"
+                    >
+                      {{ row.capacity }}
+                    </button>
+                  }
+                </td>
+                <td class="num">{{ row.held }}</td>
+                <td class="num">{{ row.sold }}</td>
+                <td class="num" [class.low]="row.available === 0">{{ row.available }}</td>
+                <td>
+                  <span class="meter" aria-hidden="true">
+                    <span class="meter__sold" [style.width.%]="percent(row.sold, row)"></span>
+                    <span class="meter__held" [style.width.%]="percent(row.held, row)"></span>
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panels">
+      <form class="panel" (ngSubmit)="saveWaitingRoom()" aria-labelledby="room-heading">
+        <h2 id="room-heading">Waiting room</h2>
+        <p class="muted">
+          Turn this on for an on-sale spike. Shoppers queue in order and only admitted shoppers can
+          hold stock.
+        </p>
+        @if (waitingRoom(); as room) {
+          <p>
+            Waiting {{ room.entries.WAITING }}, admitted {{ room.entries.ADMITTED }}, booked
+            {{ room.entries.COMPLETED }}, lapsed {{ room.entries.EXPIRED }}.
+          </p>
+        }
+        <label class="toggle">
+          <input
+            type="checkbox"
+            name="enabled"
+            [ngModel]="roomEnabled()"
+            (ngModelChange)="roomEnabled.set($event)"
+          />
+          Waiting room on
+        </label>
+        <div class="field">
+          <label for="room-capacity">Shoppers admitted at once</label>
+          <input
+            id="room-capacity"
+            name="capacity"
+            type="number"
+            min="1"
+            [ngModel]="roomCapacity()"
+            (ngModelChange)="roomCapacity.set($event)"
+          />
+        </div>
+        <button type="submit" class="button button--primary">Save waiting room</button>
+      </form>
+
+      <section class="panel" aria-labelledby="exports-heading">
+        <h2 id="exports-heading">Marketing exports</h2>
+        <p class="muted">
+          Only customers who opted in. Email exports include the address; ad exports include only a
+          hash.
+        </p>
+        <form (ngSubmit)="createExport()">
+          <div class="field">
+            <label for="segment">Audience</label>
+            <select
+              id="segment"
+              name="segment"
+              [ngModel]="segment()"
+              (ngModelChange)="segment.set($event)"
+            >
+              @for (option of segments; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="channel">For</label>
+            <select
+              id="channel"
+              name="channel"
+              [ngModel]="channel()"
+              (ngModelChange)="channel.set($event)"
+            >
+              <option value="EMAIL">Email offers</option>
+              <option value="ADS">Ad audiences</option>
+            </select>
+          </div>
+          <button type="submit" class="button">Create export</button>
+        </form>
+        @if (exports().length > 0) {
+          <ul class="exports">
+            @for (item of exports(); track item.id) {
+              <li>
+                <span
+                  >{{ segmentLabel(item.segment) }},
+                  {{ item.channel === 'EMAIL' ? 'email' : 'ads' }}, {{ item.rowCount }} rows</span
+                >
+                <button type="button" class="button button--quiet" (click)="download(item)">
+                  Download CSV
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </section>
+  }
+</div>
