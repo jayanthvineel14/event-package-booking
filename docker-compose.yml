@@ -1,0 +1,57 @@
+# Local stack: PostgreSQL 16, the API, the mock airline/payment/ticketing service and the web UI.
+# Secrets below are local-only defaults; override them through the environment.
+name: event-package-booking
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-booking-local-only}
+      POSTGRES_DB: booking
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking -d booking"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mock-suppliers:
+    build: ./apps/mock-suppliers
+    environment:
+      PORT: "4010"
+      HOLD_TTL_SECONDS: "900"
+      # Fault injection and reset endpoints, used by the smoke test.
+      CONTROL_ENABLED: "true"
+    ports:
+      - "4010:4010"
+
+  api:
+    build: ./apps/api
+    environment:
+      DATABASE_URL: postgres://booking:${POSTGRES_PASSWORD:-booking-local-only}@postgres:5432/booking
+      TOKEN_SECRET: ${TOKEN_SECRET:-local-only-token-secret-change-me-0000}
+      MARKETING_PSEUDONYM_KEY: ${MARKETING_PSEUDONYM_KEY:-local-only-pseudonym-key-change-me-00}
+      SUPPLIER_BASE_URL: http://mock-suppliers:4010/airline
+      PSP_BASE_URL: http://mock-suppliers:4010/psp
+      OUTBOX_WEBHOOK_URL: http://mock-suppliers:4010/ticketing/events
+      SEED_DEMO_DATA: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mock-suppliers:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+  web:
+    build: ./apps/web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:
