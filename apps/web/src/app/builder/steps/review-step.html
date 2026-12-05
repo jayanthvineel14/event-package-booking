@@ -26,14 +26,7 @@
   <dt>Extras</dt>
   <dd>{{ addOnLines().length ? addOnLines().join(', ') : 'None' }}</dd>
   <dt>Travellers</dt>
-  <dd>
-    @for (traveller of store.travellers(); track $index) {
-      {{ traveller.firstName }} {{ traveller.lastName }}
-      @if (!$last) {
-        ,
-      }
-    }
-  </dd>
+  <dd>{{ travellerNames() }}</dd>
 </dl>
 
 @if (quoting()) {

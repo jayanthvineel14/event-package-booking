@@ -77,6 +77,12 @@ export class ReviewStep {
       .filter((addOn) => (this.store.addOns()[addOn.id] ?? 0) > 0)
       .map((addOn) => `${this.store.addOns()[addOn.id]} x ${addOn.name}`),
   );
+  protected readonly travellerNames = computed(() =>
+    this.store
+      .travellers()
+      .map((traveller) => `${traveller.firstName} ${traveller.lastName}`.trim())
+      .join(', '),
+  );
   protected readonly canHold = computed(
     () =>
       this.store.quote()?.valid === true && !this.holding() && this.queue()?.status !== 'WAITING',

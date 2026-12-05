@@ -49,11 +49,11 @@ export class AdminInventoryPage {
     const filter = this.filter();
     return filter === 'ALL' ? rows : rows.filter((row) => row.kind === filter);
   });
-  protected readonly holdSummary = computed(() =>
-    Object.entries(this.inventory()?.holdsByStatus ?? {}).map(([status, count]) => ({
-      status,
-      count,
-    })),
+  protected readonly holdSummary = computed(
+    () =>
+      Object.entries(this.inventory()?.holdsByStatus ?? {})
+        .map(([status, count]) => `${status.toLowerCase()} ${count}`)
+        .join(', ') || 'none',
   );
 
   constructor() {

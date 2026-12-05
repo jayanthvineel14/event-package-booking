@@ -25,17 +25,7 @@
         </div>
         <button type="button" class="button" (click)="load()">Refresh</button>
       </div>
-      <p class="muted">
-        Holds by status:
-        @for (item of holdSummary(); track item.status) {
-          {{ item.status.toLowerCase() }} {{ item.count }}
-          @if (!$last) {
-            ,
-          }
-        } @empty {
-          none
-        }
-      </p>
+      <p class="muted">Holds by status: {{ holdSummary() }}</p>
       <div class="table-wrap">
         <table>
           <caption class="visually-hidden">
