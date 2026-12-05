@@ -28,6 +28,8 @@ export interface Airport {
   code: string;
   city: string;
   country: string;
+  /** IANA time zone, so clients can show local departure and arrival times. */
+  timeZone: string;
 }
 
 export interface SupplierPassenger {

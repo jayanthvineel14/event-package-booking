@@ -18,22 +18,74 @@ interface Airport {
   code: string;
   city: string;
   country: string;
-  /** Fixed offset used to turn local schedule times into instants (standard time). */
+  timeZone: string;
+  /**
+   * Standard-time offset used to turn local schedule times into instants. All these airports are on
+   * standard time in mid-November, when the event runs; the mock does not model daylight saving.
+   */
   utcOffsetHours: number;
 }
 
 export const AIRPORTS: Airport[] = [
-  { code: 'LAS', city: 'Las Vegas', country: 'US', utcOffsetHours: -8 },
-  { code: 'LAX', city: 'Los Angeles', country: 'US', utcOffsetHours: -8 },
-  { code: 'SFO', city: 'San Francisco', country: 'US', utcOffsetHours: -8 },
-  { code: 'SEA', city: 'Seattle', country: 'US', utcOffsetHours: -8 },
-  { code: 'DFW', city: 'Dallas/Fort Worth', country: 'US', utcOffsetHours: -6 },
-  { code: 'ORD', city: 'Chicago', country: 'US', utcOffsetHours: -6 },
-  { code: 'JFK', city: 'New York', country: 'US', utcOffsetHours: -5 },
-  { code: 'YVR', city: 'Vancouver', country: 'CA', utcOffsetHours: -8 },
-  { code: 'YYZ', city: 'Toronto', country: 'CA', utcOffsetHours: -5 },
-  { code: 'MEX', city: 'Mexico City', country: 'MX', utcOffsetHours: -6 },
-  { code: 'LHR', city: 'London', country: 'GB', utcOffsetHours: 0 },
+  {
+    code: 'LAS',
+    city: 'Las Vegas',
+    country: 'US',
+    timeZone: 'America/Los_Angeles',
+    utcOffsetHours: -8,
+  },
+  {
+    code: 'LAX',
+    city: 'Los Angeles',
+    country: 'US',
+    timeZone: 'America/Los_Angeles',
+    utcOffsetHours: -8,
+  },
+  {
+    code: 'SFO',
+    city: 'San Francisco',
+    country: 'US',
+    timeZone: 'America/Los_Angeles',
+    utcOffsetHours: -8,
+  },
+  {
+    code: 'SEA',
+    city: 'Seattle',
+    country: 'US',
+    timeZone: 'America/Los_Angeles',
+    utcOffsetHours: -8,
+  },
+  {
+    code: 'DFW',
+    city: 'Dallas/Fort Worth',
+    country: 'US',
+    timeZone: 'America/Chicago',
+    utcOffsetHours: -6,
+  },
+  { code: 'ORD', city: 'Chicago', country: 'US', timeZone: 'America/Chicago', utcOffsetHours: -6 },
+  {
+    code: 'JFK',
+    city: 'New York',
+    country: 'US',
+    timeZone: 'America/New_York',
+    utcOffsetHours: -5,
+  },
+  {
+    code: 'YVR',
+    city: 'Vancouver',
+    country: 'CA',
+    timeZone: 'America/Vancouver',
+    utcOffsetHours: -8,
+  },
+  { code: 'YYZ', city: 'Toronto', country: 'CA', timeZone: 'America/Toronto', utcOffsetHours: -5 },
+  {
+    code: 'MEX',
+    city: 'Mexico City',
+    country: 'MX',
+    timeZone: 'America/Mexico_City',
+    utcOffsetHours: -6,
+  },
+  { code: 'LHR', city: 'London', country: 'GB', timeZone: 'Europe/London', utcOffsetHours: 0 },
 ];
 
 /** Every route connects an airport to the hub. Flight numbers: base + 2*slot (+1 for the return). */
@@ -173,7 +225,7 @@ export class Airline {
   airports(): MockResponse {
     return json(
       200,
-      AIRPORTS.map(({ code, city, country }) => ({ code, city, country })),
+      AIRPORTS.map(({ code, city, country, timeZone }) => ({ code, city, country, timeZone })),
     );
   }
 

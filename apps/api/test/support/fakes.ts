@@ -162,9 +162,9 @@ export class FakeFlightSupplier extends FlightSupplier {
 
   airports(): Promise<Airport[]> {
     return Promise.resolve([
-      { code: 'LAS', city: 'Las Vegas', country: 'US' },
-      { code: 'LAX', city: 'Los Angeles', country: 'US' },
-      { code: 'YYZ', city: 'Toronto', country: 'CA' },
+      { code: 'LAS', city: 'Las Vegas', country: 'US', timeZone: 'America/Los_Angeles' },
+      { code: 'LAX', city: 'Los Angeles', country: 'US', timeZone: 'America/Los_Angeles' },
+      { code: 'YYZ', city: 'Toronto', country: 'CA', timeZone: 'America/Toronto' },
     ]);
   }
 
