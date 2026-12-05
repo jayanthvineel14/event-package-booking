@@ -2,7 +2,7 @@
 
 Booking platform for a Grand Prix race weekend in Las Vegas, sold as combo packages: viewing passes, resort hotel nights, flights from an airline supplier, resort extras and private entry, paid for in one checkout.
 
-I designed the flow and data flow of a system like this for a hospitality and entertainment client and worked with the engineering team that built it. This repository is a clean-room re-implementation of that design with sample data and mock suppliers. It contains no client code or data, and all names, prices and capacities are fictional.
+I architected a system like this end to end for a hospitality and entertainment client, covering the booking flow, data flow and eligibility, validity and availability checks, and led the engineers who built it. This repository is a clean-room re-implementation of that design with sample data and mock suppliers. It contains no client code or data, and all names, prices and capacities are fictional.
 
 ## The problem
 
