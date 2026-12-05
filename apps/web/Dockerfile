@@ -12,7 +12,7 @@ COPY src ./src
 RUN npx ng build --configuration production
 
 # Runs as an unprivileged user and listens on 8080.
-FROM nginxinc/nginx-unprivileged:1.30-alpine AS runtime
+FROM nginx/nginx-unprivileged:1.30-alpine AS runtime
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/web/browser /usr/share/nginx/html
 EXPOSE 8080
