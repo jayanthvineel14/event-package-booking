@@ -11,7 +11,7 @@ import type {
 import { addDays, nightsOfStay, parseIsoDate, toIsoDate, type IsoDate } from '../common/dates.js';
 
 /**
- * Demo catalog for a Grand Prix night-race weekend in Las Vegas. All names are fictional and all
+ * Demo catalog for a night-race weekend in Las Vegas. All names are fictional and all
  * prices and capacities are sample data. Dates are derived from the seeding time so the demo
  * always describes an upcoming weekend with a pre-sale in progress.
  */
