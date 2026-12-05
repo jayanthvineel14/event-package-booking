@@ -1,0 +1,17 @@
+{
+  "name": "event-package-booking",
+  "version": "1.0.0",
+  "description": "Race-weekend package booking: passes, resort stay, flights and extras with holds, a checkout saga and on-sale traffic controls.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "install:all": "npm ci --prefix apps/api && npm ci --prefix apps/mock-suppliers && npm ci --prefix apps/web",
+    "lint": "npm run lint --prefix apps/api && npm run lint --prefix apps/mock-suppliers && npm run lint --prefix apps/web",
+    "test": "npm test --prefix apps/api && npm test --prefix apps/mock-suppliers && npm test --prefix apps/web",
+    "test:integration": "npm run test:integration --prefix apps/api",
+    "build": "npm run build --prefix apps/api && npm run build --prefix apps/mock-suppliers && npm run build --prefix apps/web",
+    "db:start": "scripts/local-postgres.sh start",
+    "db:stop": "scripts/local-postgres.sh stop",
+    "smoke": "node scripts/smoke.mjs"
+  }
+}
