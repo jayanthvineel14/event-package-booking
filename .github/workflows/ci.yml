@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Integration tests (PostgreSQL 16)
+        run: npm run test:integration
+      - run: npm run build
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  mock-suppliers:
+    name: Mock suppliers
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mock-suppliers
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/mock-suppliers/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Component and service tests
+        run: npm test
+      - run: npm run build
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  containers:
+    name: Containers and end-to-end smoke test
+    needs: [api, mock-suppliers, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint Dockerfiles
+        run: |
+          for dockerfile in apps/api/Dockerfile apps/mock-suppliers/Dockerfile apps/web/Dockerfile; do
+            echo "hadolint ${dockerfile}"
+            docker run --rm -i hadolint/hadolint:v2.12.0 < "${dockerfile}"
+          done
+      - name: Validate Compose file
+        run: docker compose config --quiet
+      - name: Build images
+        run: docker compose build
+      - name: Start the stack
+        run: docker compose up --detach --wait --wait-timeout 180
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Smoke test the booking flow through the web container
+        run: node scripts/smoke.mjs
+        env:
+          API_URL: http://localhost:8080/api
+          MOCK_URL: http://localhost:4010
+      - name: Show service logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
