@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // End-to-end smoke test of the booking flow against a running stack (Docker Compose or local).
-// Uses only the public API plus the mock suppliers' fault-injection endpoints.
+// Uses only the public API plus the mock suppliers' fault-injection endpoints. Traveller names are
+// unique per run; per-customer purchase limits allow a few runs before the stack needs a fresh seed.
 //
 //   API_URL=http://localhost:3000/api MOCK_URL=http://localhost:4010 node scripts/smoke.mjs
 import { randomUUID } from 'node:crypto';
@@ -10,6 +11,9 @@ const MOCK = process.env.MOCK_URL ?? 'http://localhost:4010';
 const OFFER_CODE = process.env.OFFER_CODE ?? 'NIGHTRACE-PARTNER';
 
 let passed = 0;
+// Travellers can only be booked once per event, so every run uses new surnames.
+const RUN = randomUUID().replace(/[^a-f]/g, '').slice(0, 6).padEnd(6, 'x');
+const surname = (name) => `${name}-${RUN}`;
 
 function check(condition, message, detail) {
   if (!condition) {
@@ -92,7 +96,7 @@ async function inventoryRow(adminToken, eventId, sku) {
 
 const traveller = (firstName, lastName, dateOfBirth, passportExpiry) => ({
   firstName,
-  lastName,
+  lastName: surname(lastName),
   dateOfBirth,
   ...(passportExpiry
     ? {

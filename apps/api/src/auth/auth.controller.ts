@@ -41,7 +41,7 @@ export class AuthController {
   @Public()
   @Post('demo-login')
   @HttpCode(200)
-  @RateLimit('write')
+  @RateLimit('default')
   @UseGuards(RateLimitGuard)
   async demoLogin(
     @Body(new ZodValidationPipe(demoLoginSchema)) body: z.output<typeof demoLoginSchema>,
